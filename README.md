@@ -1,6 +1,6 @@
 # KyzanaaQoL
 
-Quality of life mod for **Muck** (BepInEx 5 + Harmony). Every feature can be turned off on its own in
+Quality of life mod for **Muck** (BepInEx 5 + Harmony). Features 1 to 9 can each be turned off in
 `BepInEx/config/com.kyzanaa.kyzanaaqol.cfg`.
 
 | # | Feature | Who needs the mod |
@@ -13,6 +13,8 @@ Quality of life mod for **Muck** (BepInEx 5 + Harmony). Every feature can be tur
 | 6 | **Combat HUD**: `HP / max` over nearby and targeted mobs, a boss HP panel, a night/boss timer, bigger damage numbers | Each player |
 | 7 | **Loot magnet**: items and powerups within 1.5 m of your pickup reach are pulled into you | Each player |
 | 8 | **No chain building collapse**: breaking one piece only removes that piece | Host |
+| 9 | **Rejoin**: come back to a running game with all your items after a crash, a lost connection or leaving | Host and the player who comes back |
+| 10 | **Same chest contents for everybody**: Muck rolled the amounts in the island's chests separately on every PC | Each player |
 
 ## Multiplayer
 
@@ -25,6 +27,26 @@ Quality of life mod for **Muck** (BepInEx 5 + Harmony). Every feature can be tur
   or the first option.
 - **Stacks**: networked containers never go over 69. If you put a stack larger than 69 into a chest, it is split
   and you keep holding the rest.
+
+## Rejoin
+
+Muck closes the lobby when a game starts, so whoever drops out is gone for good. With this mod (1.1.0 or newer) on the host
+and on your PC:
+
+1. Your game tells the host once a second what you own.
+2. When you drop out, the host keeps your seat and opens the lobby again.
+3. Press **Rejoin** at the bottom of the main menu. It is still there after a crash or a restart, for 6 hours.
+4. You load the same island as it is now, with its buildings, chests, day and mobs, and get back your items, armor,
+   powerups, health and place.
+
+Good to know:
+
+- Only players who were in that game are let in; anybody else who enters the open lobby is sent back.
+- After a lost connection the host can take up to a minute to notice. The button keeps trying meanwhile.
+- If you were dead, you come back alive. Your items are where you died, as usual.
+- Players removed with `/kick` stay out unless the host turns on `LetKickedPlayersReturn`.
+- The game has to be still running: when the host leaves, it is over for everybody.
+- It works together with Muck Ascendant 5.0.1.
 
 ## Config (`BepInEx/config/com.kyzanaa.kyzanaaqol.cfg`)
 
@@ -41,6 +63,7 @@ Quality of life mod for **Muck** (BepInEx 5 + Harmony). Every feature can be tur
 | | `EnemyHpRange` / `MaxEnemyHpLabels` / `DamageNumberScale` | `45` / `10` / `1.4` |
 | 7. Loot Magnet | `AutoLootMagnet` / `ExtraPickupRadius` / `MagnetPullSpeed` / `MagnetDelaySeconds` | `true` / `1.5` / `14` / `1.25` |
 | 8. Buildings | `NoChainBuildingCollapse` | `true` |
+| 9. Rejoin | `Rejoin` / `LetKickedPlayersReturn` | `true` / `false` |
 
 ## Install
 
@@ -57,4 +80,4 @@ python package.py
 The project looks for Muck in the usual Steam library folders and for BepInEx in the game folder or in your
 r2modman / Thunderstore Mod Manager `Default` profile. If it can't find them, pass the paths yourself:
 `-p:MuckDir="D:\Games\Muck"` and `-p:BepInExCore="...\BepInEx\core"`. Add `-p:DeployToGame=true` to copy the
-DLL into `BepInEx/plugins` after the build. `package.py` writes `release/KyzanaaQoL-1.0.0.zip`.
+DLL into `BepInEx/plugins` after the build. `package.py` writes `release/KyzanaaQoL-1.1.0.zip`.

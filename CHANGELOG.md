@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0
+
+New:
+
+- **Rejoin.** If you lose the connection, crash or leave, you can come back to the running game with everything you had:
+  items, armor, powerups, health and your place on the island. Press the "Rejoin" button in the main menu. The host and
+  the player who comes back both need 1.1.0. Only players who were in that game are let in.
+- Everybody now sees the same amounts in the chests of the island. Muck rolled them separately on every PC.
+
+Fixed:
+
+- The choice window of the 3-choice chests never opened for players who joined a host. It does now.
+- Powerup tooltips and the loot magnet stopped working from the second game on without restarting Muck.
+- A player whose game crashed stayed on the island as a motionless figure for up to a minute.
+
 ## 1.0.0
 
 First release.

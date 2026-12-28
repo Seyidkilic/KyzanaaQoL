@@ -9,7 +9,7 @@ namespace KyzanaaQoL.Features
     /// <summary>
     /// Small control channel between KyzanaaQoL peers, carried inside Muck's own chat packets so no new
     /// packet ids are needed (a vanilla peer never receives an unknown packet).
-    ///  - host -> all : "[KyzanaaQoL] ... #kq1:host:&lt;choice&gt;"  (vanilla players simply see one chat line)
+    ///  - host -> all : "[KyzanaaQoL] ... #kq1:host:&lt;choice&gt;[:seats]"  (vanilla players simply see one chat line)
     ///  - client -> host: "#kq1:hello:&lt;choice&gt;" and "#kq1:pick:&lt;objectId&gt;:&lt;index&gt;"
     /// Clients only send to a host that announced itself, so these lines never reach vanilla players.
     /// Modded peers swallow every "#kq1:" line instead of showing it.
@@ -20,6 +20,9 @@ namespace KyzanaaQoL.Features
 
         public static bool HostHasMod { get; private set; }
         public static bool HostChoiceEnabled { get; private set; }
+
+        /// <summary>The host keeps the belongings of players who drop out (since 1.1.0, if switched on there).</summary>
+        public static bool HostKeepsSeats { get; internal set; }
 
         private static readonly Dictionary<int, bool> ModdedClients = new Dictionary<int, bool>();
 
@@ -44,6 +47,7 @@ namespace KyzanaaQoL.Features
                 hellosPending = 0;
                 HostHasMod = false;
                 HostChoiceEnabled = false;
+                HostKeepsSeats = false;
                 ModdedClients.Clear();
             }
             if (!Game.InGame)
@@ -78,7 +82,7 @@ namespace KyzanaaQoL.Features
                 }
                 string user = GameManager.players.TryGetValue(Game.MyId, out PlayerManager me) && me != null ? me.username : "Host";
                 int choice = ModConfig.ThreeChoiceChests.Value ? 1 : 0;
-                string msg = $"<color=#7FD4C1>[KyzanaaQoL] host features active</color> <size=1>{Tag}host:{choice}</size>";
+                string msg = $"<color=#7FD4C1>[KyzanaaQoL] host features active</color> <size=1>{Tag}host:{choice}{(ModConfig.Rejoin.Value ? ":seats" : "")}</size>";
                 ServerSend.SendChatMessage(Game.MyId, user, msg);
             }
             catch (Exception e)
@@ -117,8 +121,10 @@ namespace KyzanaaQoL.Features
             }
         }
 
-        internal static QoLNet Instance => instance != null ? instance : (instance = FindObjectOfType<QoLNet>());
-        private static QoLNet instance;
+        // Set here and not searched for: Unity's object search skips hidden objects such as the one this runs on.
+        internal static QoLNet Instance { get; private set; }
+
+        private void Awake() => Instance = this;
 
         /// <summary>Host side: handle a control line from a client.</summary>
         internal static void HandleFromClient(int fromClient, string body)
@@ -220,6 +226,10 @@ namespace KyzanaaQoL.Features
                 if (!Game.IsHost && parts.Length >= 2 && parts[0] == "host" && QoLNet.Instance != null)
                 {
                     QoLNet.Instance.OnHostAnnounce(parts[1] == "1");
+                    if (parts.Length >= 3 && parts[2] == "seats")
+                    {
+                        QoLNet.HostKeepsSeats = true;
+                    }
                 }
                 return false;
             }

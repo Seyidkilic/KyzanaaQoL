@@ -3,6 +3,7 @@ using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using KyzanaaQoL.Features;
+using KyzanaaQoL.Util;
 using UnityEngine;
 
 namespace KyzanaaQoL
@@ -12,7 +13,7 @@ namespace KyzanaaQoL
     {
         public const string Guid = "com.kyzanaa.kyzanaaqol";
         public const string Name = "KyzanaaQoL";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log;
         internal static Harmony HarmonyInstance;
@@ -21,6 +22,7 @@ namespace KyzanaaQoL
         {
             Log = Logger;
             ModConfig.Bind(Config);
+            ItemManagerRepair.Init();
 
             HarmonyInstance = new Harmony(Guid);
             PatchAllSafely();
@@ -36,6 +38,7 @@ namespace KyzanaaQoL
             runtime.AddComponent<MinimapHud>();
             runtime.AddComponent<CombatHud>();
             runtime.AddComponent<LootMagnet>();
+            runtime.AddComponent<Rejoin>();
 
             Log.LogInfo($"{Name} {Version} loaded.");
         }

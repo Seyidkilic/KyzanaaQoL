@@ -49,6 +49,10 @@ namespace KyzanaaQoL
         // 8. Buildings
         public static ConfigEntry<bool> NoChainBuildingCollapse;
 
+        // 9. Rejoin
+        public static ConfigEntry<bool> Rejoin;
+        public static ConfigEntry<bool> LetKickedPlayersReturn;
+
         public static void Bind(ConfigFile cfg)
         {
             const string s1 = "1. Chief Chest";
@@ -97,6 +101,12 @@ namespace KyzanaaQoL
             const string s8 = "8. Buildings";
             NoChainBuildingCollapse = cfg.Bind(s8, "NoChainBuildingCollapse", true,
                 "Breaking one building piece only destroys that piece; pieces resting on it no longer collapse. Enforced by the host.");
+
+            const string s9 = "9. Rejoin";
+            Rejoin = cfg.Bind(s9, "Rejoin", true,
+                "Players who lose the connection or leave can come back to the running game with all their items, powerups and health. Needs the mod on the host and on the player who comes back.");
+            LetKickedPlayersReturn = cfg.Bind(s9, "LetKickedPlayersReturn", false,
+                "Host: players who were removed with /kick may come back too.");
         }
     }
 }
