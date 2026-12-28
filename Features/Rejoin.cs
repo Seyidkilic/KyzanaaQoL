@@ -578,7 +578,26 @@ namespace KyzanaaQoL.Features
             noticeUntil = Time.unscaledTime + 12f;
         }
 
-        // The host may need a while to notice that this player is gone, and opens the lobby only then.
+        private static Task<RoomEnter> JoinLobby(Lobby lobby) { return lobby.Join(); }
+
+        private static void LobbyJoined(Lobby lobby)
+        {
+            SteamManager steam = SteamManager.Instance;
+            steam.currentLobby = lobby;
+            steam.lobbyOwnerSteamId = lobby.Owner.Id;
+            steam.LobbyPartnerDisconnected = false;
+        }
+
+        private static void AcceptHost()
+        {
+            try { SteamNetworking.AcceptP2PSessionWithUser(SteamManager.Instance.lobbyOwnerSteamId); }
+            catch (Exception e) { Plugin.Log.LogDebug("Rejoin, accept: " + e.Message); }
+        }
+
+        private static bool Entering { get { return NetworkController.Instance.loading || GameManager.instance != null; } }
+
+        // The host may need a while to notice that this player is gone, and opens the lobby only then. Until that happens
+        // Steam can answer anything, even that there is no such lobby, so a single answer never ends the search.
         private IEnumerator Search()
         {
             searching = true;
@@ -586,52 +605,54 @@ namespace KyzanaaQoL.Features
             float until = Time.unscaledTime + SearchSeconds;
             LocalClient.serverOwner = false;
             SteamManager.Instance.leaveLobby();
-            bool inside = false;
-            while (searching && Time.unscaledTime < until)
+            bool onlyMissing = true;
+            string end = null;
+            while (searching && end == null && Time.unscaledTime < until)
             {
                 var lobby = new Lobby(lastLobby);
                 Task<RoomEnter> join;
-                try { join = lobby.Join(); }
+                try { join = JoinLobby(lobby); }
                 catch (Exception e)
                 {
                     Plugin.Log.LogWarning("Rejoin, join: " + e.Message);
-                    Say("Steam is not available.");
+                    end = "Steam is not available.";
                     break;
                 }
-                while (!join.IsCompleted) yield return null;
-                RoomEnter result = join.IsFaulted || join.IsCanceled ? RoomEnter.Error : join.Result;
+                float limit = Time.unscaledTime + 15f;
+                while (!join.IsCompleted && Time.unscaledTime < limit) yield return null;
+                RoomEnter result = !join.IsCompleted || join.IsFaulted || join.IsCanceled ? RoomEnter.Error : join.Result;
+                if (result != RoomEnter.DoesntExist) onlyMissing = false;
                 if (result == RoomEnter.Success)
                 {
-                    SteamManager steam = SteamManager.Instance;
-                    steam.currentLobby = lobby;
-                    steam.lobbyOwnerSteamId = lobby.Owner.Id;
-                    steam.LobbyPartnerDisconnected = false;
-                    SteamNetworking.AcceptP2PSessionWithUser(lobby.Owner.Id);
-                    inside = true;
-                    break;
+                    LobbyJoined(lobby);
+                    Say("Joined. Waiting for the host...");
+                    limit = Time.unscaledTime + 15f;
+                    while (searching && !Entering && Time.unscaledTime < limit && SteamManager.Instance.currentLobby.Id.Value != 0)
+                    {
+                        AcceptHost();
+                        yield return new WaitForSecondsRealtime(0.5f);
+                    }
+                    if (Entering)
+                    {
+                        searching = false;
+                        yield break;
+                    }
+                    if (searching && SteamManager.Instance.currentLobby.Id.Value == 0) end = "The host did not let you in.";
+                    // No answer: after a crash Steam may still have listed this player as a member, and the host was not
+                    // told that they came back. Leaving and entering again tells it.
+                    else SteamManager.Instance.leaveLobby();
                 }
-                if (result == RoomEnter.DoesntExist)
-                {
-                    Forget();
-                    Say("That game is over.");
-                    break;
-                }
-                Say("Waiting for the host to open the game...");
+                if (end != null) break;
+                if (searching) Say("Waiting for the host to open the game...");
                 float next = Time.unscaledTime + 3f;
                 while (searching && Time.unscaledTime < next) yield return null;
             }
-            if (inside)
+            if (searching && end == null)
             {
-                Say("Joined. Waiting for the host...");
-                float limit = Time.unscaledTime + 30f;
-                while (searching && Time.unscaledTime < limit && !NetworkController.Instance.loading && GameManager.instance == null) yield return null;
-                if (!NetworkController.Instance.loading && GameManager.instance == null)
-                {
-                    SteamManager.Instance.leaveLobby();
-                    Say("The host did not let you in.");
-                }
+                end = onlyMissing ? "That game is over." : "The game could not be reached.";
+                if (onlyMissing) Forget();
             }
-            else if (searching && Time.unscaledTime >= until) Say("The game could not be reached.");
+            Say(end ?? "Cancelled.");
             searching = false;
         }
     }

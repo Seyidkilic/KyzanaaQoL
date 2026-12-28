@@ -43,10 +43,11 @@ Good to know:
 
 - Only players who were in that game are let in; anybody else who enters the open lobby is sent back.
 - After a lost connection the host can take up to a minute to notice. The button keeps trying meanwhile.
+- After a crash or a lost connection, changes from the last second before it can be missing.
 - If you were dead, you come back alive. Your items are where you died, as usual.
 - Players removed with `/kick` stay out unless the host turns on `LetKickedPlayersReturn`.
 - The game has to be still running: when the host leaves, it is over for everybody.
-- It works together with Muck Ascendant 5.0.1.
+- This mod is made to be played on its own. You can combine it with other big mods, but expect bugs.
 
 ## Config (`BepInEx/config/com.kyzanaa.kyzanaaqol.cfg`)
 
