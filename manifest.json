@@ -1,0 +1,9 @@
+{
+    "name": "KyzanaaQoL",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "QoL for Muck: peaceful Chief chests, map markers + minimap, 250 stacks, powerup stat tooltips, 3-choice chests, enemy/boss HP, wave timer, loot magnet, no chain building collapse.",
+    "dependencies": [
+        "BepInEx-BepInExPack_Muck-5.4.1101"
+    ]
+}

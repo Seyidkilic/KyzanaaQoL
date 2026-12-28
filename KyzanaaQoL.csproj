@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>KyzanaaQoL</AssemblyName>
+    <RootNamespace>KyzanaaQoL</RootNamespace>
+    <Product>KyzanaaQoL</Product>
+    <Description>Quality of Life mod for Muck (BepInEx 5 + Harmony)</Description>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Keep local folder paths out of the DLL. -->
+    <PathMap>$(MSBuildProjectDirectory)=KyzanaaQoL</PathMap>
+    <!-- Set to true (dotnet build -c Release -p:DeployToGame=true) to copy the DLL into BepInEx/plugins after a Release build. -->
+    <DeployToGame Condition="'$(DeployToGame)' == ''">false</DeployToGame>
+  </PropertyGroup>
+
+  <!--
+    Reference auto-detection. Override any of these on the command line, e.g.
+      dotnet build -c Release -p:MuckDir="D:\Games\Muck"
+    MuckDir      : game folder containing Muck_Data\Managed
+    BepInExCore  : folder containing BepInEx.dll and 0Harmony.dll
+  -->
+  <PropertyGroup>
+    <MuckDir Condition="'$(MuckDir)' == '' And Exists('C:\Program Files (x86)\Steam\steamapps\common\Muck\Muck_Data\Managed\Assembly-CSharp.dll')">C:\Program Files (x86)\Steam\steamapps\common\Muck</MuckDir>
+    <MuckDir Condition="'$(MuckDir)' == '' And Exists('C:\Program Files\Steam\steamapps\common\Muck\Muck_Data\Managed\Assembly-CSharp.dll')">C:\Program Files\Steam\steamapps\common\Muck</MuckDir>
+    <MuckDir Condition="'$(MuckDir)' == '' And Exists('D:\SteamLibrary\steamapps\common\Muck\Muck_Data\Managed\Assembly-CSharp.dll')">D:\SteamLibrary\steamapps\common\Muck</MuckDir>
+    <MuckDir Condition="'$(MuckDir)' == '' And Exists('E:\SteamLibrary\steamapps\common\Muck\Muck_Data\Managed\Assembly-CSharp.dll')">E:\SteamLibrary\steamapps\common\Muck</MuckDir>
+    <MuckDir Condition="'$(MuckDir)' == '' And Exists('D:\Steam\steamapps\common\Muck\Muck_Data\Managed\Assembly-CSharp.dll')">D:\Steam\steamapps\common\Muck</MuckDir>
+    <ManagedDir>$(MuckDir)\Muck_Data\Managed</ManagedDir>
+
+    <R2Profile>$(APPDATA)\r2modmanPlus-local\Muck\profiles\Default</R2Profile>
+    <TmmProfile>$(APPDATA)\Thunderstore Mod Manager\DataFolder\Muck\profiles\Default</TmmProfile>
+    <BepInExCore Condition="'$(BepInExCore)' == '' And Exists('$(MuckDir)\BepInEx\core\BepInEx.dll')">$(MuckDir)\BepInEx\core</BepInExCore>
+    <BepInExCore Condition="'$(BepInExCore)' == '' And Exists('$(R2Profile)\BepInEx\core\BepInEx.dll')">$(R2Profile)\BepInEx\core</BepInExCore>
+    <BepInExCore Condition="'$(BepInExCore)' == '' And Exists('$(TmmProfile)\BepInEx\core\BepInEx.dll')">$(TmmProfile)\BepInEx\core</BepInExCore>
+
+    <PluginsDir Condition="'$(PluginsDir)' == ''">$(MuckDir)\BepInEx\plugins</PluginsDir>
+  </PropertyGroup>
+
+  <Target Name="CheckReferencePaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="Muck was not found. Build with -p:MuckDir=&quot;path\to\Muck&quot;." />
+    <Error Condition="!Exists('$(BepInExCore)\BepInEx.dll')" Text="BepInEx core was not found. Build with -p:BepInExCore=&quot;path\to\BepInEx\core&quot;." />
+    <Message Importance="high" Text="KyzanaaQoL references: Muck=$(MuckDir) | BepInEx=$(BepInExCore)" />
+  </Target>
+
+  <!-- Lets the .NET SDK compile for .NET Framework 4.7.2 without a Visual Studio targeting pack. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Game and loader assemblies are referenced only, never copied. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md;CHANGELOG.md;manifest.json;package.py" />
+  </ItemGroup>
+
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(DeployToGame)' == 'true' And Exists('$(PluginsDir)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)" SkipUnchangedFiles="false" />
+    <Message Importance="high" Text="KyzanaaQoL.dll -> $(PluginsDir)" />
+  </Target>
+
+</Project>
