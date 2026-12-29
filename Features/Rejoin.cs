@@ -205,8 +205,34 @@ namespace KyzanaaQoL.Features
             int id;
             if (!SteamLobby.steamIdToClientId.TryGetValue(steam, out id)) return;
             Player player = PlayerAt(id);
-            if (player != null && player.steamId.Value == steam) ServerHandle.DisconnectPlayer(id);
-            SteamLobby.steamIdToClientId.Remove(steam);
+            gone = steam;
+            try
+            {
+                if (player != null && player.steamId.Value == steam) ServerHandle.DisconnectPlayer(id);
+            }
+            finally
+            {
+                gone = 0;
+                SteamLobby.steamIdToClientId.Remove(steam);
+            }
+        }
+
+        // Steam keeps a message for somebody who is not there and delivers it once they are back. "You were disconnected"
+        // then threw a player out again who had just returned, so nothing is sent to a player who is known to be gone.
+        private static ulong gone;
+
+        // The body of a player who left while still loading does not exist yet.
+        [HarmonyPatch(typeof(GameManager), nameof(GameManager.DisconnectPlayer))]
+        internal static class RejoinNoBodyPatch
+        {
+            private static bool Prefix(int id) { return GameManager.players != null && GameManager.players.ContainsKey(id); }
+        }
+
+        // The same late message on the side of the player who comes back: it is about the time before.
+        [HarmonyPatch(typeof(ClientHandle), nameof(ClientHandle.DisconnectPlayer))]
+        internal static class RejoinLateMessagePatch
+        {
+            private static bool Prefix() { return !searching || GameManager.instance != null; }
         }
 
         /// <summary>Host: somebody entered the lobby while the game is running.</summary>
@@ -287,6 +313,7 @@ namespace KyzanaaQoL.Features
             [HarmonyPriority(Priority.First)]
             private static bool Prefix(SteamId steamId, Packet p, SteamPacketManager.NetworkChannel channel)
             {
+                if (gone != 0 && steamId.Value == gone) return false;
                 if (joining.Count == 0 || channel != SteamPacketManager.NetworkChannel.ToClient || !joining.ContainsKey(steamId.Value)) return true;
                 byte[] data = p.ToArray();
                 return data.Length >= 8 && BitConverter.ToInt32(data, 4) == StartGamePacket;

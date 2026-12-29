@@ -9,7 +9,7 @@ namespace KyzanaaQoL.Features
     /// <summary>
     /// Small control channel between KyzanaaQoL peers, carried inside Muck's own chat packets so no new
     /// packet ids are needed (a vanilla peer never receives an unknown packet).
-    ///  - host -> all : "[KyzanaaQoL] ... #kq1:host:&lt;choice&gt;[:seats]"  (vanilla players simply see one chat line)
+    ///  - host -> all : "[KyzanaaQoL] ... #kq1:host:&lt;choice&gt;:[seats]:&lt;seconds to choose&gt;"  (vanilla players simply see one chat line)
     ///  - client -> host: "#kq1:hello:&lt;choice&gt;" and "#kq1:pick:&lt;objectId&gt;:&lt;index&gt;"
     /// Clients only send to a host that announced itself, so these lines never reach vanilla players.
     /// Modded peers swallow every "#kq1:" line instead of showing it.
@@ -20,6 +20,8 @@ namespace KyzanaaQoL.Features
 
         public static bool HostHasMod { get; private set; }
         public static bool HostChoiceEnabled { get; private set; }
+        /// <summary>How long the host waits for a pick; 0 = not known.</summary>
+        public static float HostChoiceSeconds { get; internal set; }
 
         /// <summary>The host keeps the belongings of players who drop out (since 1.1.0, if switched on there).</summary>
         public static bool HostKeepsSeats { get; internal set; }
@@ -47,6 +49,7 @@ namespace KyzanaaQoL.Features
                 hellosPending = 0;
                 HostHasMod = false;
                 HostChoiceEnabled = false;
+                HostChoiceSeconds = 0f;
                 HostKeepsSeats = false;
                 ModdedClients.Clear();
             }
@@ -82,7 +85,7 @@ namespace KyzanaaQoL.Features
                 }
                 string user = GameManager.players.TryGetValue(Game.MyId, out PlayerManager me) && me != null ? me.username : "Host";
                 int choice = ModConfig.ThreeChoiceChests.Value ? 1 : 0;
-                string msg = $"<color=#7FD4C1>[KyzanaaQoL] host features active</color> <size=1>{Tag}host:{choice}{(ModConfig.Rejoin.Value ? ":seats" : "")}</size>";
+                string msg = $"<color=#7FD4C1>[KyzanaaQoL] host features active</color> <size=1>{Tag}host:{choice}:{(ModConfig.Rejoin.Value ? "seats" : "")}:{(int)ChestChoiceHost.Seconds}</size>";
                 ServerSend.SendChatMessage(Game.MyId, user, msg);
             }
             catch (Exception e)
@@ -229,6 +232,10 @@ namespace KyzanaaQoL.Features
                     if (parts.Length >= 3 && parts[2] == "seats")
                     {
                         QoLNet.HostKeepsSeats = true;
+                    }
+                    if (parts.Length >= 4 && int.TryParse(parts[3], out int seconds))
+                    {
+                        QoLNet.HostChoiceSeconds = seconds;
                     }
                 }
                 return false;

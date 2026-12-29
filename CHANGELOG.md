@@ -12,6 +12,7 @@ New:
 Fixed:
 
 - The choice window of the 3-choice chests never opened for players who joined a host. It does now.
+- The choice window stayed open after the time to choose was over, and a pick did nothing then. It closes by itself now.
 - Powerup tooltips and the loot magnet stopped working from the second game on without restarting Muck.
 - A player whose game crashed stayed on the island as a motionless figure for up to a minute.
 

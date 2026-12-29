@@ -96,6 +96,8 @@ namespace KyzanaaQoL.Features
         private static readonly Dictionary<int, Pending> PendingByObject = new Dictionary<int, Pending>();
         private static GameManager session;
 
+        public static float Seconds => Mathf.Max(5f, ModConfig.ChoiceTimeoutSeconds.Value);
+
         public static void Register(LootContainerInteract chest, int clientId, Powerup[] options)
         {
             PendingByObject[chest.GetId()] = new Pending
@@ -104,7 +106,7 @@ namespace KyzanaaQoL.Features
                 ClientId = clientId,
                 Options = options,
                 ChestPos = chest.transform.position,
-                Deadline = Time.unscaledTime + Mathf.Max(5f, ModConfig.ChoiceTimeoutSeconds.Value),
+                Deadline = Time.unscaledTime + Seconds,
             };
         }
 
@@ -262,6 +264,7 @@ namespace KyzanaaQoL.Features
         {
             public int ObjectId;
             public Powerup[] Options;
+            public float Closes;
         }
 
         private static readonly Queue<Entry> Queue = new Queue<Entry>();
@@ -282,7 +285,8 @@ namespace KyzanaaQoL.Features
                     return;
                 }
             }
-            Queue.Enqueue(new Entry { ObjectId = objectId, Options = options });
+            float seconds = Game.IsHost ? ChestChoiceHost.Seconds : QoLNet.HostChoiceSeconds;
+            Queue.Enqueue(new Entry { ObjectId = objectId, Options = options, Closes = seconds > 0f ? Time.unscaledTime + seconds : float.MaxValue });
         }
 
         private void Update()
@@ -296,6 +300,12 @@ namespace KyzanaaQoL.Features
             {
                 Queue.Clear();
                 ReleaseCursor();
+                return;
+            }
+            // The host has given the first card by now; a later pick would do nothing.
+            if (Time.unscaledTime >= Queue.Peek().Closes)
+            {
+                Queue.Dequeue();
                 return;
             }
             if (!hadCursorControl)
