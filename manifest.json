@@ -1,7 +1,7 @@
 {
     "name": "KyzanaaQoL",
     "version_number": "1.1.0",
-    "website_url": "",
+    "website_url": "https://github.com/Seyidkilic/KyzanaaQoL",
     "description": "QoL for Muck: rejoin a running game with all your items, multiplayer chest fixes, map markers + minimap, 250 stacks, powerup tooltips, 3-choice chests, enemy/boss HP, wave timer, loot magnet, peaceful Chief chests.",
     "dependencies": [
         "BepInEx-BepInExPack_Muck-5.4.1101"

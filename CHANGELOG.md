@@ -18,6 +18,9 @@ Fixed:
 - Powerup tooltips and the loot magnet stopped working from the second game on without restarting Muck.
 - A player whose game crashed stayed on the island as a motionless figure for up to a minute.
 
+Tested over Steam with two accounts, also with added lag and packet loss. Three or more players and players on different
+networks are not tested yet; please report what you see on GitHub.
+
 ## 1.0.0
 
 First release.
