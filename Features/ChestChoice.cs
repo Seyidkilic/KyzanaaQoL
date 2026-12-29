@@ -16,7 +16,8 @@ namespace KyzanaaQoL.Features
     ///
     /// Mod: the host replaces ServerExecute. Options are rolled deterministically from (world seed, chest id)
     /// so host and opener compute the same 3 powerups without extra packets. The opener picks in a small UI;
-    /// the host then spawns exactly one powerup through the normal vanilla drop path at the opener's feet.
+    /// the host then spawns exactly one powerup through the normal vanilla drop path at the opener's feet and, unless
+    /// switched off, picks it up for the opener at once.
     /// Only the host ever spawns, so nothing can be duplicated. Openers without the mod get the vanilla roll.
     /// </summary>
     internal static class ChestChoiceLogic
@@ -72,12 +73,30 @@ namespace KyzanaaQoL.Features
             return chestPos;
         }
 
-        /// <summary>Host only: spawn one powerup through the vanilla drop path (local + broadcast).</summary>
-        public static void SpawnPowerup(int powerupId, Vector3 pos)
+        /// <summary>
+        /// Host only: spawn one powerup through the vanilla drop path (local + broadcast) and let the opener pick it up
+        /// in the same moment. Both messages are reliable and in order, so it also works for openers without the mod.
+        /// </summary>
+        public static void Give(int powerupId, int clientId, Vector3 chestPos)
         {
+            Vector3 pos = DropPosition(clientId, chestPos);
             int objectId = ItemManager.Instance.GetNextId();
             ItemManager.Instance.DropPowerupAtPosition(powerupId, pos, objectId);
             ServerSend.DropPowerupAtPosition(powerupId, objectId, pos);
+            // Somebody who died or left meanwhile finds it on the ground.
+            if (ModConfig.ChestPowerupToPlayer.Value && CanReceive(clientId))
+            {
+                using (var packet = new Packet(BitConverter.GetBytes(objectId)))
+                {
+                    ServerHandle.ItemPickedUp(clientId, packet);
+                }
+            }
+        }
+
+        private static bool CanReceive(int clientId)
+        {
+            return GameManager.players != null && GameManager.players.TryGetValue(clientId, out PlayerManager body) && body != null && !body.dead
+                && Server.clients.TryGetValue(clientId, out Client client) && client != null && client.player != null && !client.player.dead;
         }
     }
 
@@ -131,7 +150,7 @@ namespace KyzanaaQoL.Features
             try
             {
                 Powerup chosen = p.Options[index];
-                ChestChoiceLogic.SpawnPowerup(chosen.id, ChestChoiceLogic.DropPosition(p.ClientId, p.ChestPos));
+                ChestChoiceLogic.Give(chosen.id, p.ClientId, p.ChestPos);
             }
             catch (Exception e)
             {
@@ -183,7 +202,7 @@ namespace KyzanaaQoL.Features
             }
             bool choice = ModConfig.ThreeChoiceChests.Value;
             bool feet = ModConfig.DropChestLootAtPlayer.Value;
-            if (!choice && !feet)
+            if (!choice && !feet && !ModConfig.ChestPowerupToPlayer.Value)
             {
                 return true;
             }
@@ -205,7 +224,7 @@ namespace KyzanaaQoL.Features
                 {
                     p = __instance.powerupToTest;
                 }
-                ChestChoiceLogic.SpawnPowerup(p.id, ChestChoiceLogic.DropPosition(fromClient, __instance.transform.position));
+                ChestChoiceLogic.Give(p.id, fromClient, __instance.transform.position);
                 return false;
             }
             catch (Exception e)
@@ -408,7 +427,7 @@ namespace KyzanaaQoL.Features
                     GUI.DrawTexture(new Rect(r.xMax - 42f, r.y + 6f, 36f, 36f), p.sprite.texture, ScaleMode.ScaleToFit);
                 }
             }
-            GUI.Label(new Rect(area.x, area.yMax - 26f, area.width, 20f), "Press 1 / 2 / 3 or click. It drops at your feet.", small);
+            GUI.Label(new Rect(area.x, area.yMax - 26f, area.width, 20f), "Press 1 / 2 / 3 or click.", small);
         }
 
         private static string TierColor(Powerup p)

@@ -9,7 +9,7 @@ Quality of life mod for **Muck** (BepInEx 5 + Harmony). Features 1 to 9 can each
 | 2 | **Map markers & minimap**: villages and live bosses on the M map, plus a corner minimap (`N` cycles small / large / hidden) | Each player |
 | 3 | **250 stacks** in your own inventory and hotbar. Chests, furnaces and cauldrons stay at the vanilla 69 | Each player |
 | 4 | **Powerup tooltips**: hover a powerup icon to see its stack count and exact bonuses | Each player |
-| 5 | **3-choice chests**: powerup chests let you pick 1 of 3 (keys 1/2/3 or click). The powerup drops at your feet | Host (plus the opener to get the choice window) |
+| 5 | **3-choice chests**: powerup chests let you pick 1 of 3 (keys 1/2/3 or click). You get it at once, nothing to pick up | Host (plus the opener to get the choice window) |
 | 6 | **Combat HUD**: `HP / max` over nearby and targeted mobs, a boss HP panel, a night/boss timer, bigger damage numbers | Each player |
 | 7 | **Loot magnet**: items and powerups within 1.5 m of your pickup reach are pulled into you | Each player |
 | 8 | **No chain building collapse**: breaking one piece only removes that piece | Host |
@@ -20,8 +20,9 @@ Quality of life mod for **Muck** (BepInEx 5 + Harmony). Features 1 to 9 can each
 
 - **Host-authoritative features** (1, 5, 8) are decided by the host. When the host runs the mod they work for
   everyone, including players without it.
-- **Chest choices** use the normal game drop. Only the host spawns the chosen powerup, at the opener's
-  position, so nothing can be duplicated. A modded host says it is running KyzanaaQoL with one chat line at the
+- **Chest choices** use the normal game drop and pickup. Only the host spawns the chosen powerup and hands it to
+  the opener, so nothing can be duplicated and nobody else can grab it. Players without the mod get theirs at once
+  too. With `ChestPowerupToPlayer` off it drops at the opener's feet instead. A modded host says it is running KyzanaaQoL with one chat line at the
   start of a game. Modded clients hide that line, but players without the mod see it once. If the opener
   doesn't have the mod, or doesn't answer within `ChoiceTimeoutSeconds`, they get the normal random powerup
   or the first option.
@@ -59,7 +60,7 @@ Good to know:
 | | `MinimapSize` / `MinimapLargeSize` / `MinimapRange` | `200` / `340` / `160` |
 | 3. Inventory Stacks | `PlayerInventoryStack250` / `PlayerStackLimit` | `true` / `250` |
 | 4. Powerup Tooltip | `PowerupHoverStats` | `true` |
-| 5. Chest Choices | `ThreeChoiceChests` / `DropChestLootAtPlayer` / `ChoiceTimeoutSeconds` | `true` / `true` / `30` |
+| 5. Chest Choices | `ThreeChoiceChests` / `ChestPowerupToPlayer` / `DropChestLootAtPlayer` / `ChoiceTimeoutSeconds` | `true` / `true` / `true` / `30` |
 | 6. Combat HUD | `ShowEnemyHp`, `ShowBossHp`, `ShowWaveTimer`, `ImprovedDamageNumbers` | `true` |
 | | `EnemyHpRange` / `MaxEnemyHpLabels` / `DamageNumberScale` | `45` / `10` / `1.4` |
 | 7. Loot Magnet | `AutoLootMagnet` / `ExtraPickupRadius` / `MagnetPullSpeed` / `MagnetDelaySeconds` | `true` / `1.5` / `14` / `1.25` |

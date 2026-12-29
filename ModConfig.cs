@@ -28,6 +28,7 @@ namespace KyzanaaQoL
 
         // 5. Chest choices
         public static ConfigEntry<bool> ThreeChoiceChests;
+        public static ConfigEntry<bool> ChestPowerupToPlayer;
         public static ConfigEntry<bool> DropChestLootAtPlayer;
         public static ConfigEntry<float> ChoiceTimeoutSeconds;
 
@@ -80,7 +81,8 @@ namespace KyzanaaQoL
             const string s5 = "5. Chest Choices";
             ThreeChoiceChests = cfg.Bind(s5, "ThreeChoiceChests", true,
                 "Powerup chests offer 3 powerups to pick from (keys 1/2/3 or click). Needs the host to run KyzanaaQoL; players without the mod get the vanilla random roll.");
-            DropChestLootAtPlayer = cfg.Bind(s5, "DropChestLootAtPlayer", true, "The chest powerup drops at the feet of the player who opened the chest (host setting).");
+            ChestPowerupToPlayer = cfg.Bind(s5, "ChestPowerupToPlayer", true, "The chest powerup goes straight to the player who opened the chest, nobody has to pick it up (host setting).");
+            DropChestLootAtPlayer = cfg.Bind(s5, "DropChestLootAtPlayer", true, "If ChestPowerupToPlayer is off: the powerup drops at the feet of the player who opened the chest and not at the chest (host setting).");
             ChoiceTimeoutSeconds = cfg.Bind(s5, "ChoiceTimeoutSeconds", 30f, new ConfigDescription("Host only: if no choice arrives in this many seconds, the first option is given.", new AcceptableValueRange<float>(5f, 300f)));
 
             const string s6 = "6. Combat HUD";
